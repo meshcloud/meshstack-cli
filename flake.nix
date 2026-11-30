@@ -4,7 +4,7 @@
   inputs = {
     # The stable release that carries go 1.27. A flake reference spelled out in full does not
     # depend on the consumer's flake registry.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   };
 
   outputs = { self, nixpkgs }:
