@@ -21,6 +21,7 @@ type GcpReplicationConfig struct {
 	AllowHierarchicalFolderAssignment bool                              `json:"allowHierarchicalFolderAssignment" tfsdk:"allow_hierarchical_folder_assignment"`
 	TenantTags                        *MeshTenantTags                   `json:"tenantTags,omitzero" tfsdk:"tenant_tags"`
 	SkipUserGroupPermissionCleanup    bool                              `json:"skipUserGroupPermissionCleanup" tfsdk:"skip_user_group_permission_cleanup"`
+	SkipGroupReplication              bool                              `json:"skipGroupReplication" tfsdk:"skip_group_replication"`
 }
 
 type GcpServiceAccountConfig struct {
