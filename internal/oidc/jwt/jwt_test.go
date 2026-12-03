@@ -23,8 +23,10 @@ var (
 	scopedToken []byte
 	//go:embed testdata/jwt_identity.json
 	identityToken []byte
-	//go:embed testdata/jwt_refreshed.json
-	refreshedToken []byte
+	//go:embed testdata/jwt_cli_access_without_level_scope.json
+	cliAccessWithoutLevelScopeToken []byte
+	//go:embed testdata/jwt_cli_access_and_other_level_scope.json
+	cliAccessAndOtherLevelScopeToken []byte
 	//go:embed testdata/jwt_opaque.json
 	opaqueToken []byte
 	//go:embed testdata/jwt_not_base64.json
@@ -64,15 +66,19 @@ func TestJWTClaims(t *testing.T) {
 		assert.Equal(t, "11111111-45bf-42ba-a965-2097b9d0d181", ClientIdClaim.getFrom(token))
 		assert.Equal(t, scope.Scopes{"openid", "cli-access-write", "offline_access"}, ScopeClaim.getFrom(token))
 	})
-	t.Run("the access level of the login comes before the one of the scopes", func(t *testing.T) {
-		level, ok := jsontest.MustUnmarshal[JWT](t, refreshedToken).AccessLevel()
-		assert.True(t, ok)
-		assert.Equal(t, meshstack.AccessRead, level)
-	})
-	t.Run("a token without the access level of its login names the one of its scopes", func(t *testing.T) {
-		level, ok := jsontest.MustUnmarshal[JWT](t, identityToken).AccessLevel()
-		assert.True(t, ok)
-		assert.Equal(t, meshstack.AccessWrite, level)
+	t.Run("the access level comes from MC_CLI_ACCESS, then from the scope claim", func(t *testing.T) {
+		for name, test := range map[string]struct {
+			token []byte
+			want  meshstack.AccessLevel
+		}{
+			"MC_CLI_ACCESS read, scope claim without a level": {cliAccessWithoutLevelScopeToken, meshstack.AccessRead},
+			"MC_CLI_ACCESS read, scope claim full":            {cliAccessAndOtherLevelScopeToken, meshstack.AccessRead},
+			"no MC_CLI_ACCESS, scope claim write":             {identityToken, meshstack.AccessWrite},
+		} {
+			level, ok := jsontest.MustUnmarshal[JWT](t, test.token).AccessLevel()
+			assert.True(t, ok, name)
+			assert.Equal(t, test.want, level, name)
+		}
 	})
 	t.Run("an unscoped token names no workspace", func(t *testing.T) {
 		token := jsontest.MustUnmarshal[JWT](t, unscopedToken)

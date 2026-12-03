@@ -31,7 +31,10 @@ var (
 	// the user holds no role on the workspace the token was asked for, which is NoWorkspace here.
 	WorkspaceClaim = StringClaim[meshstack.Workspace]("MC_CUSTOMER")
 
-	ScopeClaim     = Claim[scope.Scopes]{key: "scope", converter: scopesOf}
+	ScopeClaim = Claim[scope.Scopes]{key: "scope", converter: scopesOf}
+	// CliAccessClaim is written by keycloak's MC_CLI_ACCESS script mapper and carries the access
+	// level scope of the login. Keycloak 26.8 and later leave that scope out of the scope claim of
+	// a refreshed token when the refresh request does not name it.
 	CliAccessClaim = Claim[scope.Scopes]{key: "MC_CLI_ACCESS", converter: scopesOf}
 
 	PreferredUsernameClaim = StringClaim[string]("preferred_username")
