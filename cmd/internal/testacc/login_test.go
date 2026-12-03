@@ -1,6 +1,9 @@
 package testacc
 
 import (
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
 	"html"
 	"io"
 	"maps"
@@ -514,7 +517,12 @@ func panelLogin(t *testing.T, issuer, username, password string) *gohttp.Client 
 		}
 		return nil
 	}
-	authorize := url.Values{"client_id": {"meshfed-oidc"}, "response_type": {"code"}, "scope": {"openid"}, "redirect_uri": {panelRedirect}}
+	challengeOfUnredeemedCode := sha256.Sum256([]byte(rand.Text()))
+	authorize := url.Values{
+		"client_id": {"meshfed-oidc"}, "response_type": {"code"}, "scope": {"openid"}, "redirect_uri": {panelRedirect},
+		"code_challenge":        {base64.RawURLEncoding.EncodeToString(challengeOfUnredeemedCode[:])},
+		"code_challenge_method": {"S256"},
+	}
 	page := fetch(t, browser, issuer+"/protocol/openid-connect/auth?"+authorize.Encode())
 	page = submitForm(t, browser, page, `id="kc-form-login"`, url.Values{
 		"username": {username}, "password": {password}, "credentialId": {""},
