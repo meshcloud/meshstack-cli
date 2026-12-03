@@ -143,8 +143,8 @@ func tokenCacheKey(workspace meshstack.Workspace) scope.Scope {
 // session note, while any other non-c: scope clears that note. Asking for no workspace therefore
 // names offline_access, where openid alone would inherit the previous workspace.
 //
-// The access level needs no scope here: keycloak keeps the scopes granted at login on every
-// refresh, whatever the request names.
+// The access level needs no scope here: the MC_CLI_ACCESS claim names the level of the login on
+// every refresh, whatever the request names.
 func scopesFor(workspace meshstack.Workspace) scope.Scopes {
 	if workspace == meshstack.NoWorkspace {
 		return scope.Scopes{scope.OpenId, scope.OfflineAccess}

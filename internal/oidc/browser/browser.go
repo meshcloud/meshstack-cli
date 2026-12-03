@@ -90,7 +90,7 @@ type Previous struct {
 
 // endIfReplaced revokes the previous login when the new one chose another access level. Keycloak
 // keeps one offline session per browser session and client, and refreshes every token of it with
-// the scopes of its first login, so the new login would otherwise keep the previous level. The new
+// the access level of its first login, so the new login would otherwise keep the previous level. The new
 // login's code belongs to that session as well, so the revoke has to come before the browser
 // reaches keycloak.
 func (p Previous) endIfReplaced(ctx context.Context, client oidc.Client, chosen meshstack.AccessLevel) error {
