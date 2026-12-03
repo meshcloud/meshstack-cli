@@ -64,7 +64,7 @@ func (oidcLogin *OidcLogin) GrantedLevel() meshstack.AccessLevel {
 			latest = token
 		}
 	}
-	if level, ok := meshstack.AccessLevelOf(latest.GetClaim(jwt.ScopeClaim)); ok {
+	if level, ok := latest.AccessLevel(); ok {
 		return level
 	}
 	return oidcLogin.AccessLevel

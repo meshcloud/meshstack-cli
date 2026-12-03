@@ -8,6 +8,7 @@ import (
 	"fmt"
 
 	"github.com/meshcloud/meshstack-cli/internal/json"
+	"github.com/meshcloud/meshstack-cli/internal/meshstack"
 )
 
 var (
@@ -26,6 +27,13 @@ func (jwt JWT) String() string {
 
 func (jwt JWT) GetClaim[V any](claim Claim[V]) V {
 	return claim.getFrom(jwt)
+}
+
+func (jwt JWT) AccessLevel() (meshstack.AccessLevel, bool) {
+	if level, ok := meshstack.AccessLevelOf(jwt.GetClaim(CliAccessClaim)); ok {
+		return level, true
+	}
+	return meshstack.AccessLevelOf(jwt.GetClaim(ScopeClaim))
 }
 
 func (jwt JWT) MarshalText() (text []byte, err error) {
