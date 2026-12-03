@@ -19,7 +19,6 @@ import (
 	"github.com/meshcloud/meshstack-cli/internal/io"
 	"github.com/meshcloud/meshstack-cli/internal/meshstack"
 	"github.com/meshcloud/meshstack-cli/internal/oidc"
-	"github.com/meshcloud/meshstack-cli/internal/oidc/jwt"
 	"github.com/meshcloud/meshstack-cli/internal/oidc/scope"
 )
 
@@ -241,7 +240,7 @@ func (l *loginPages) receiveRedirect(w gohttp.ResponseWriter, r *gohttp.Request)
 
 func (l *loginPages) grantedLevel(ctx context.Context, token oidc.Token) (meshstack.AccessLevel, error) {
 	chosen := l.chosenLevel()
-	granted, ok := meshstack.AccessLevelOf(token.AccessToken.GetClaim(jwt.ScopeClaim))
+	granted, ok := token.AccessToken.AccessLevel()
 	switch {
 	case ok && granted == chosen:
 		return granted, nil

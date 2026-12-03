@@ -31,21 +31,22 @@ var (
 	// the user holds no role on the workspace the token was asked for, which is NoWorkspace here.
 	WorkspaceClaim = StringClaim[meshstack.Workspace]("MC_CUSTOMER")
 
-	ScopeClaim = Claim[scope.Scopes]{
-		key: "scope",
-		converter: func(v any) (scopes scope.Scopes) {
-			text, _ := v.(string)
-			for one := range strings.FieldsSeq(text) {
-				scopes = append(scopes, scope.Scope(one))
-			}
-			return
-		},
-	}
+	ScopeClaim     = Claim[scope.Scopes]{key: "scope", converter: scopesOf}
+	CliAccessClaim = Claim[scope.Scopes]{key: "MC_CLI_ACCESS", converter: scopesOf}
+
 	PreferredUsernameClaim = StringClaim[string]("preferred_username")
 	EmailClaim             = StringClaim[string]("email")
 	// ClientIdClaim is only on a token a client minted with its own credentials, such as an API key.
 	ClientIdClaim = StringClaim[string]("client_id")
 )
+
+func scopesOf(v any) (scopes scope.Scopes) {
+	text, _ := v.(string)
+	for one := range strings.FieldsSeq(text) {
+		scopes = append(scopes, scope.Scope(one))
+	}
+	return
+}
 
 // StringClaim reads a claim written as a JSON string, and is the zero value of V where the claim
 // is absent or is not a string.

@@ -183,7 +183,7 @@ func oidcTokenFor(cred *credential.OidcLogin, workspace meshstack.Workspace) (jw
 }
 
 func tokenStatusOf(token jwt.JWT) *TokenStatus {
-	level, _ := meshstack.AccessLevelOf(token.GetClaim(jwt.ScopeClaim))
+	level, _ := token.AccessLevel()
 	return &TokenStatus{
 		ExpiresAt:   token.GetClaim(jwt.ExpiryClaim).Time,
 		User:        token.GetClaim(jwt.PreferredUsernameClaim),
