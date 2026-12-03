@@ -116,33 +116,25 @@ func TestAccBrowserLogin(t *testing.T) {
 		assert.Equal(t, "full", tokenAccessLevel(t, c), "the token keeps the access level of the earlier login")
 	})
 
-	t.Run("a profile that keycloak grants the access level of another profile's login gets its own on the next login", func(t *testing.T) {
+	t.Run("two profiles that log in from the same browser each get their own access level", func(t *testing.T) {
 		browser := panelLogin(t, issuer, withWorkspace.Username, withWorkspace.Password)
-		loginWith := func(c *cli, level string) error {
+		loginWith := func(c *cli, level string) {
 			run := startLogin(t, c, "1")
 			continueKeycloakLogin(t, browser, run.awaitStartURL(t), level, withWorkspace.Username)
-			err := run.wait()
-			t.Logf("`meshstack login` with %s access said:\n%s", level, run.output.String())
-			return err
+			require.NoErrorf(t, run.wait(), "the browser login with %s access did not finish:\n%s", level, run.output.String())
 		}
 		safe := newCLI(t, endpoint)
-		require.NoError(t, loginWith(safe, "write"))
-		safeRefreshToken := cachedRefreshToken(t, safe)
 		full := newCLI(t, endpoint)
 
-		err := loginWith(full, "full")
-		if err == nil {
-			t.Fatalf("the login with full access passed, storing the level %q while its token grants %q",
-				storedAccessLevel(t, full), tokenAccessLevel(t, full))
-		}
-		require.ErrorContains(t, err, `granted the access level "Safe access" instead of "Full access"`)
-		assert.NoFileExists(t, full.credentialsJson())
-		assert.Equal(t, gohttp.StatusBadRequest, refreshStatus(t, issuer, safeRefreshToken),
-			"ending the login with safe access must end the session the other profile shares")
+		loginWith(safe, "write")
+		loginWith(full, "full")
 
-		require.NoError(t, loginWith(full, "full"))
 		assert.Equal(t, "full", storedAccessLevel(t, full))
-		assert.Equal(t, "full", tokenAccessLevel(t, full), "keycloak still grants the access level of the ended login")
+		assert.Equal(t, "full", tokenAccessLevel(t, full))
+		assert.Equal(t, "write", storedAccessLevel(t, safe))
+		assert.Equal(t, "write", tokenAccessLevel(t, safe))
+		output, err := safe.run("", "workspace", "list", "-o", "ndjson")
+		require.NoErrorf(t, err, "the login of the other profile ended the login with safe access:\n%s", output)
 	})
 
 	t.Run("a logout ends the session of the browser login", func(t *testing.T) {
