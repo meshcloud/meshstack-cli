@@ -8,7 +8,7 @@ import (
 	"github.com/meshcloud/meshstack-cli/client/http"
 )
 
-// MeshObjectError is the body of every error response of meshStack, the 401 of a request without
+// MeshObjectError is the body of an error response of meshStack, the 401 of a request without
 // credentials included.
 type MeshObjectError struct {
 	Http              http.Error `json:"-"`
@@ -21,14 +21,49 @@ type MeshObjectError struct {
 	err error
 }
 
+type rejectedObject struct {
+	Errors []validationError `json:"errors"`
+}
+
+func (r rejectedObject) String() string {
+	reasons := make([]string, len(r.Errors))
+	for i, validationError := range r.Errors {
+		reasons[i] = validationError.String()
+	}
+	return strings.Join(reasons, "; ")
+}
+
+type validationError struct {
+	Entity       string  `json:"entity"`
+	Property     string  `json:"property"`
+	InvalidValue *string `json:"invalidValue"`
+	Message      string  `json:"message"`
+}
+
+func (e validationError) String() string {
+	rejected := strings.TrimPrefix(e.Entity+"."+e.Property, ".")
+	if e.InvalidValue != nil {
+		rejected += fmt.Sprintf(" %q", *e.InvalidValue)
+	}
+	return strings.TrimSpace(rejected + ": " + e.Message)
+}
+
 // MeshObjectErrorOf turns an error that holds an http.Error into a MeshObjectError, and returns any
-// other error as it is.
+// other error as it is. A body without a message gets one from its validation errors, or else from
+// the body as it came.
 func MeshObjectErrorOf(err error) error {
 	httpErr, ok := errors.AsType[http.Error](err)
 	if !ok {
 		return err
 	}
 	meshErr, _ := httpErr.BodyAsJson[MeshObjectError]()
+	if meshErr.Message == "" {
+		rejected, _ := httpErr.BodyAsJson[rejectedObject]()
+		meshErr.Message = rejected.String()
+	}
+	if meshErr.Message == "" && meshErr.ErrorCode == "" && meshErr.ErrorId == "" {
+		meshErr.Message = strings.TrimSpace(string(httpErr.ResponseBody))
+	}
 	meshErr.Http, meshErr.err = httpErr, err
 	return meshErr
 }

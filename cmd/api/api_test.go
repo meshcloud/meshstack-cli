@@ -157,6 +157,19 @@ func TestApi(t *testing.T) {
 		require.EqualError(t, err, "GET "+meshStack.URL+"/api/x: meshStack answered HTTP 404: no handler (errorCode NoHandlerFound, errorId abc)\nUpgrade the meshStack CLI to v0.9.0.")
 	})
 
+	t.Run("shows why meshStack rejected an object, and a body of an unknown shape as it came", func(t *testing.T) {
+		for body, wantReason := range map[string]string{
+			`{"errors":[{"entity":"project","property":"identifier","invalidValue":"too-long-dev","message":"too.long.project.identifier"},{"entity":"project","property":"tags","invalidValue":null,"message":"not.null.project.tags"}]}`: `project.identifier "too-long-dev": too.long.project.identifier; project.tags: not.null.project.tags`,
+			`{"reason":"unknown shape"}`: `{"reason":"unknown shape"}`,
+		} {
+			meshStack.answer(gohttp.StatusBadGateway, body)
+
+			_, err := meshStack.run(t, api.New(), "", "-X", "POST", "/api/x", "-H", "Accept: application/json")
+
+			require.EqualError(t, err, "POST "+meshStack.URL+"/api/x: meshStack answered HTTP 502: "+wantReason)
+		}
+	})
+
 	t.Run("asks for the media type the API docs list for a path of no version", func(t *testing.T) {
 		meshStack.answer(gohttp.StatusOK, "plan")
 
