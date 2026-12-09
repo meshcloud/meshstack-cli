@@ -1,6 +1,5 @@
 # This module puts the repository's GitHub configuration under version control. It is deployed by
 # hand, like the equivalent modules in meshstack-hub, meshfed-release and terraform-provider-meshstack.
-# Set `TF_VAR_github_token=$(gh auth token)` before a plan.
 locals {
   github_repository_name = "meshstack-cli"
 
