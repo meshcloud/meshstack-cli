@@ -21,6 +21,7 @@ import (
 	"github.com/meshcloud/meshstack-cli/cmd/eventlog"
 	"github.com/meshcloud/meshstack-cli/cmd/internal"
 	"github.com/meshcloud/meshstack-cli/cmd/internal/color"
+	"github.com/meshcloud/meshstack-cli/cmd/mailbox"
 	"github.com/meshcloud/meshstack-cli/cmd/profile"
 	"github.com/meshcloud/meshstack-cli/cmd/workspace"
 	"github.com/meshcloud/meshstack-cli/pkg/io"
@@ -92,6 +93,7 @@ The command honors NO_COLOR and FORCE_COLOR, and prints no colors into a pipe.`,
 	cmd.AddCommand(buildingblockdefinitionversion.New())
 	cmd.AddCommand(buildingblockrun.New())
 	cmd.AddCommand(eventlog.New())
+	cmd.AddCommand(mailbox.New())
 	cmd.AddCommand(profile.New())
 	cmd.AddCommand(workspace.New())
 
