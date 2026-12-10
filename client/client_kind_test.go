@@ -15,6 +15,7 @@ func TestKind(t *testing.T) {
 	assert.Equal(t, inferKind[MeshIntegration](), MeshObjectKind.Integration)
 	assert.Equal(t, inferKind[MeshLandingZone](), MeshObjectKind.LandingZone)
 	assert.Equal(t, inferKind[MeshLocation](), MeshObjectKind.Location)
+	assert.Equal(t, inferKind[MeshMailbox](), MeshObjectKind.Mailbox)
 	assert.Equal(t, inferKind[MeshPaymentMethod](), MeshObjectKind.PaymentMethod)
 	assert.Equal(t, inferKind[MeshPlatform](), MeshObjectKind.Platform)
 	assert.Equal(t, inferKind[MeshPlatformType](), MeshObjectKind.PlatformType)
@@ -29,4 +30,9 @@ func TestKind(t *testing.T) {
 	assert.Equal(t, inferKind[MeshWorkspaceGroupBinding](), MeshObjectKind.WorkspaceGroupBinding)
 	assert.Equal(t, inferKind[MeshWorkspaceUserBinding](), MeshObjectKind.WorkspaceUserBinding)
 	assert.Equal(t, inferKind[MeshWorkspaceUserGroup](), MeshObjectKind.WorkspaceUserGroup)
+}
+
+func TestPluralOfAKindThatEndsInX(t *testing.T) {
+	assert.Equal(t, "meshMailboxes", pluralizeKind(MeshObjectKind.Mailbox))
+	assert.Equal(t, "meshPlatforms", pluralizeKind(MeshObjectKind.Platform))
 }

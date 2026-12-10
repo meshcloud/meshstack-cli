@@ -25,6 +25,7 @@ type Client struct {
 	Integration                    MeshIntegrationClient
 	LandingZone                    MeshLandingZoneClient
 	Location                       MeshLocationClient
+	Mailbox                        MeshMailboxClient
 	MeshInfo                       MeshInfoClient
 	PaymentMethod                  MeshPaymentMethodClient
 	Platform                       MeshPlatformClient
@@ -60,6 +61,7 @@ func New(ctx context.Context, endpoint xurl.URL, client http.Client, auth http.A
 		Integration:                    newMeshObjectClient[MeshIntegration, NoFilter](ctx, c, endpoint, "v1"),
 		LandingZone:                    newMeshObjectClient[MeshLandingZone, MeshLandingZoneFilter](ctx, c, endpoint, "v1"),
 		Location:                       newMeshObjectClient[MeshLocation, NoFilter](ctx, c, endpoint, "v1"),
+		Mailbox:                        newMeshObjectClient[MeshMailbox, MeshMailboxFilter](ctx, c, endpoint, "v1-preview"),
 		MeshInfo:                       NewMeshInfoClient(client, endpoint),
 		PaymentMethod:                  newMeshObjectClient[MeshPaymentMethod, NoFilter](ctx, c, endpoint, "v2"),
 		Platform:                       newMeshObjectClient[MeshPlatform, MeshPlatformFilter](ctx, c, endpoint, "v2"),

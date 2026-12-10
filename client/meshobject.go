@@ -123,6 +123,9 @@ func inferKind[M any]() string {
 }
 
 func pluralizeKind(kind string) string {
+	if strings.HasSuffix(kind, "x") {
+		return kind + "es"
+	}
 	return kind + "s"
 }
 
