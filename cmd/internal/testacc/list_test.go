@@ -2,7 +2,6 @@ package testacc
 
 import (
 	"os"
-	"slices"
 	"strings"
 	"testing"
 
@@ -11,29 +10,6 @@ import (
 
 	"github.com/meshcloud/meshstack-cli/internal/json"
 )
-
-// workspaceHoldingABuildingBlock is for the steps that need a building block, which a listing
-// finds in the session's workspace only. It is empty where no workspace holds one.
-func (c *cli) workspaceHoldingABuildingBlock(t *testing.T) string {
-	t.Helper()
-	output, err := c.run("", "workspace", "list", "--limit", "unlimited", "-o", "ndjson")
-	require.NoErrorf(t, err, "the workspace list failed:\n%s", output)
-	for _, workspace := range ndjsonObjects[struct {
-		Metadata struct {
-			Name string `json:"name"`
-		} `json:"metadata"`
-	}](output) {
-		in := *c
-		in.extraEnv = slices.Clone(c.extraEnv)
-		in.setEnv(envWorkspace, workspace.Metadata.Name)
-		blocks, err := in.run("", "buildingblock", "list", "--limit", "1", "-o", "ndjson")
-		require.NoErrorf(t, err, "the building block list of %s failed:\n%s", workspace.Metadata.Name, blocks)
-		if firstUuid(blocks) != "" {
-			return workspace.Metadata.Name
-		}
-	}
-	return ""
-}
 
 // listingKeepsToTheDefaultWorkspace needs a login that stored a default workspace, as a login that
 // selects one does.
@@ -75,27 +51,19 @@ func everyListCommandAnswers(c *cli) func(*testing.T) {
 		}
 		list("workspace", "list")
 		list("buildingblock", "list")
-		list("buildingblockrun", "list")
+		runs := list("buildingblockrun", "list")
 		list("eventlog", "list")
 		list("buildingblockdefinition", "list", "--include-all-published=false")
-		definition := firstUuid(list("buildingblockdefinition", "marketplace"))
-		if definition == "" {
-			t.Log("the local stack holds no building block definition, so no version list ran")
-			return
-		}
-		list("buildingblockdefinitionversion", "list", "--definition", definition)
-	}
-}
+		list("buildingblockdefinition", "marketplace")
 
-func firstUuid(output string) string {
-	for _, object := range ndjsonObjects[struct {
-		Metadata struct {
-			Uuid string `json:"uuid"`
-		} `json:"metadata"`
-	}](output) {
-		if object.Metadata.Uuid != "" {
-			return object.Metadata.Uuid
-		}
+		runsOfTheWorkspace := ndjsonObjects[struct {
+			Spec struct {
+				BuildingBlockDefinition struct {
+					Uuid string `json:"uuid"`
+				} `json:"buildingBlockDefinition"`
+			} `json:"spec"`
+		}](runs)
+		require.NotEmptyf(t, runsOfTheWorkspace, "the run list of the workspace listed no run:\n%s", runs)
+		list("buildingblockdefinitionversion", "list", "--definition", runsOfTheWorkspace[0].Spec.BuildingBlockDefinition.Uuid)
 	}
-	return ""
 }

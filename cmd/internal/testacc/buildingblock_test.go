@@ -31,16 +31,9 @@ type listedRun struct {
 	} `json:"metadata"`
 }
 
-func triggerRunNamesTheRunItStarted(c *cli) func(*testing.T) {
+func triggerRunNamesTheRunItStarted(c *cli, buildingBlock string) func(*testing.T) {
 	return func(t *testing.T) {
-		output, err := c.run("", "buildingblock", "list", "--limit", "1", "-o", "ndjson")
-		require.NoErrorf(t, err, "the building block list failed:\n%s", output)
-		buildingBlock := firstUuid(output)
-		if buildingBlock == "" {
-			t.Skip("the local stack holds no building block to run")
-		}
-
-		output, err = c.run("", "buildingblock", "trigger-run", buildingBlock, "-o", "ndjson")
+		output, err := c.run("", "buildingblock", "trigger-run", buildingBlock, "-o", "ndjson")
 		require.NoErrorf(t, err, "the trigger-run failed:\n%s", output)
 
 		written := ndjsonObjects[struct {
@@ -62,14 +55,8 @@ func triggerRunNamesTheRunItStarted(c *cli) func(*testing.T) {
 
 // waitEndsTheRun accepts a run that failed or waits for someone, since the outcome is the building
 // block's, and checks only that the wait has ended.
-func waitEndsTheRun(c *cli) func(*testing.T) {
+func waitEndsTheRun(c *cli, buildingBlock string) func(*testing.T) {
 	return func(t *testing.T) {
-		output, err := c.run("", "buildingblock", "list", "--limit", "1", "-o", "ndjson")
-		require.NoErrorf(t, err, "the building block list failed:\n%s", output)
-		buildingBlock := firstUuid(output)
-		if buildingBlock == "" {
-			t.Skip("the local stack holds no building block to run")
-		}
 		requireEnded := func(t *testing.T, output string, err error) {
 			t.Helper()
 			written := ndjsonObjects[struct {
