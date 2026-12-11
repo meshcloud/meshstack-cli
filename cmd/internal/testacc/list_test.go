@@ -77,6 +77,7 @@ func everyListCommandAnswers(c *cli) func(*testing.T) {
 		list("buildingblock", "list")
 		list("buildingblockrun", "list")
 		list("eventlog", "list")
+		list("mailbox", "list", "--topic", "FINOPS_AND_BILLING")
 		list("buildingblockdefinition", "list", "--include-all-published=false")
 		definition := firstUuid(list("buildingblockdefinition", "marketplace"))
 		if definition == "" {

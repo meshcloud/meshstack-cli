@@ -36,6 +36,7 @@ skill and the help disagree, trust the help.
 | `meshstack buildingblockrun list [--building-block <uuid>]` | `bbrun` | runs, newest first |
 | `meshstack buildingblockrun logs <run-uuid>` | `bbrun` | the steps of one run, with their output |
 | `meshstack eventlog list` | | event logs, newest first |
+| `meshstack mailbox list` | | mailboxes of the organization: e-mail addresses and the topics they are for |
 | `meshstack api <path> [-X method] [--request-json file\|-]` | | any meshStack API call, with this login |
 | `meshstack api-docs [<path>] [--describe <kind>]` | | what the API docs say about a request |
 

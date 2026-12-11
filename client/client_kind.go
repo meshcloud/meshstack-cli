@@ -11,6 +11,7 @@ type meshObjectKind struct {
 	Integration                    string
 	LandingZone                    string
 	Location                       string
+	Mailbox                        string
 	PaymentMethod                  string
 	Platform                       string
 	PlatformType                   string
@@ -39,6 +40,7 @@ var MeshObjectKind = meshObjectKind{
 	Integration:                    "meshIntegration",
 	LandingZone:                    "meshLandingZone",
 	Location:                       "meshLocation",
+	Mailbox:                        "meshMailbox",
 	PaymentMethod:                  "meshPaymentMethod",
 	Platform:                       "meshPlatform",
 	PlatformType:                   "meshPlatformType",
