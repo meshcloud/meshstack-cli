@@ -72,13 +72,21 @@ func everyGetOperationAnswers(c *cli) func(*testing.T) {
 				if exception.skip != "" {
 					t.Skip(exception.skip)
 				}
-				r, skip, err := objects.fill(t.Context(), operation, exception)
-				require.NoError(t, err)
-				if skip != "" {
-					t.Skip(skip)
+				send := func() (getRequest, int, string) {
+					r, skip, err := objects.fill(t.Context(), operation, exception)
+					require.NoError(t, err)
+					if skip != "" {
+						t.Skip(skip)
+					}
+					status, body, err := objects.get(t.Context(), r, operation)
+					require.NoError(t, err)
+					return r, status, body
 				}
-				status, body, err := objects.get(t.Context(), r, operation)
-				require.NoError(t, err)
+				r, status, body := send()
+				if status == gohttp.StatusNotFound {
+					objects.forget()
+					r, status, body = send()
+				}
 				assert.Truef(t, status >= 200 && status < 300, "GET %s answered %d: %s", r, status, body)
 			})
 		}
@@ -143,9 +151,9 @@ func (r getRequest) String() string {
 	return r.path + "?" + r.query.Encode()
 }
 
-// firstObjects lists each kind once, in its latest version, and keeps the first object of the list,
-// for GETs that run in parallel. It returns errors rather than fail a test, because the test that
-// lists a kind first may not be the one the object is for.
+// firstObjects lists each kind once, in its latest version, and keeps the first object of the list
+// until forget, for GETs that run in parallel. It returns errors rather than fail a test, because
+// the test that lists a kind first may not be the one the object is for.
 type firstObjects struct {
 	spec      openapi.Spec
 	meshStack client.Client
@@ -249,6 +257,12 @@ func (o *firstObjects) first(ctx context.Context, kind string) listed {
 	}
 	o.mu.Unlock()
 	return list()
+}
+
+func (o *firstObjects) forget() {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	o.listed = nil
 }
 
 func (o *firstObjects) list(ctx context.Context, kind string) listed {

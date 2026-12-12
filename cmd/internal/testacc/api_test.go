@@ -5,8 +5,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
-	"github.com/meshcloud/meshstack-cli/client"
 )
 
 // apiAsksForJson checks the answers of meshStack that request.negotiate in cmd/api relies on where
@@ -35,15 +33,13 @@ func apiDeletesWithNoMediaType(c *cli) func(*testing.T) {
 	}
 }
 
-func apiFollowsASelfLink(c *cli) func(*testing.T) {
+func apiFollowsASelfLink(c *cli, workspace string) func(*testing.T) {
 	return func(t *testing.T) {
-		var href string
-		for workspace, err := range c.client(t).Workspace.ListSeq(t.Context(), client.NoFilter{}, client.WithPageSize(1)) {
-			require.NoError(t, err)
-			href = workspace.Links["self"].Href
-			break
-		}
-		require.NotEmpty(t, href, "the workspace list answers no workspace with a self link")
+		read, err := c.client(t).Workspace.Read(t.Context(), workspace)
+		require.NoError(t, err)
+		require.NotNilf(t, read, "workspace %s is not found", workspace)
+		href := read.Links["self"].Href
+		require.NotEmptyf(t, href, "workspace %s has no self link", workspace)
 
 		withoutEndpoint := *c
 		withoutEndpoint.endpoint = ""

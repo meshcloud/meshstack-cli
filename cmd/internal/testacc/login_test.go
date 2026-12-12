@@ -258,18 +258,17 @@ func TestAccApiKeyLogin(t *testing.T) {
 
 	t.Run("--apitoken logs in with the token auth token prints", apiTokenLogsIn(c))
 	t.Run("a listing keeps to the profile's default workspace", listingKeepsToTheDefaultWorkspace(c))
-	if workspace := c.workspaceHoldingABuildingBlock(t); workspace != "" {
-		c.setEnv(envWorkspace, workspace)
-	}
+	block := bootstrapBuildingBlock(t, c, loginToBindAsWorkspaceManager(t, devLogins(t)).Username)
+	c.setEnv(envWorkspace, block.workspace)
 	t.Run("every list command answers", everyListCommandAnswers(c))
 	t.Run("every GET operation answers the API key", everyGetOperationAnswers(c))
 	t.Run("a meshObject endpoint refuses JSON, and api sends --request-json in its media type", apiAsksForJson(c))
 	t.Run("a meshObject endpoint takes a DELETE without a media type", apiDeletesWithNoMediaType(c))
-	t.Run("api picks the profile for the self link of a list answer by its URL alone, with no endpoint in the environment", apiFollowsASelfLink(c))
-	t.Run("a wait ends once the run has ended", waitEndsTheRun(c))
-	t.Run("trigger-run names the run it started", triggerRunNamesTheRunItStarted(c))
+	t.Run("api picks the profile for the self link of a workspace by its URL alone, with no endpoint in the environment", apiFollowsASelfLink(c, block.workspace))
+	t.Run("a wait ends once the run has ended", waitEndsTheRun(c, block.uuid))
+	t.Run("trigger-run names the run it started", triggerRunNamesTheRunItStarted(c, block.uuid))
 	t.Run("the run list of every building block is newest first", runListIsNewestFirst(c))
-	t.Run("following a finished run writes its logs and ends", followOfAFinishedRunWritesItsLogsAndEnds(c))
+	t.Run("following a finished run writes its logs and ends", followOfAFinishedRunWritesItsLogsAndEnds(c, block.uuid))
 }
 
 // withApiKey gives c the API key of this suite, for a login with --apikey.

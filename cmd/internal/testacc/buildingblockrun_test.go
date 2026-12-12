@@ -1,22 +1,19 @@
 package testacc
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-// followOfAFinishedRunWritesItsLogsAndEnds follows a run that has already finished, the only kind
-// the local stack holds: a run of a manual building block finishes as it starts.
-func followOfAFinishedRunWritesItsLogsAndEnds(c *cli) func(*testing.T) {
+func followOfAFinishedRunWritesItsLogsAndEnds(c *cli, buildingBlock string) func(*testing.T) {
 	return func(t *testing.T) {
-		runs, err := c.run("", "buildingblockrun", "list", "--limit", "20", "-o", "ndjson")
+		runs, err := c.run("", "buildingblockrun", "list", "--building-block", buildingBlock, "--limit", "20", "-o", "ndjson")
 		require.NoErrorf(t, err, "the runs could not be listed:\n%s", runs)
 		runUuid, status := firstFinishedRun(runs)
-		if runUuid == "" {
-			t.Skip("the local stack holds no finished building block run to follow")
-		}
+		require.NotEmptyf(t, runUuid, "building block %s has no finished run to follow:\n%s", buildingBlock, runs)
 
 		logs, err := c.run("", "buildingblockrun", "logs", runUuid, "-o", "ndjson")
 		require.NoErrorf(t, err, "the logs could not be read:\n%s", logs)
@@ -42,7 +39,7 @@ func firstFinishedRun(ndjson string) (runUuid, status string) {
 		} `json:"metadata"`
 		Status string `json:"status"`
 	}](ndjson) {
-		if run.Metadata.Uuid != "" && run.Status != "IN_PROGRESS" {
+		if run.Metadata.Uuid != "" && slices.Contains([]string{"SUCCEEDED", "FAILED"}, run.Status) {
 			return run.Metadata.Uuid, run.Status
 		}
 	}
