@@ -38,6 +38,7 @@ type MeshBuildingBlockRunTerraformImplementation struct {
 	UseMeshHttpBackendFallback bool                           `json:"useMeshHttpBackendFallback"`
 	PreRunScript               *string                        `json:"preRunScript,omitzero"`
 	Async                      bool                           `json:"async"`
+	EnforceLockFile            bool                           `json:"enforceLockFile"`
 }
 
 type MeshBuildingBlockRunKnownHost struct {

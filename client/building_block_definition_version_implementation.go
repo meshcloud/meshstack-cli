@@ -33,6 +33,7 @@ type MeshBuildingBlockDefinitionTerraformImplementation struct {
 	UseMeshHTTPBackendFallback bool                                     `json:"useMeshHttpBackendFallback" tfsdk:"use_mesh_http_backend_fallback"`
 	SSHPrivateKey              *types.Secret                            `json:"sshPrivateKey,omitzero" tfsdk:"ssh_private_key"`
 	PreRunScript               *string                                  `json:"preRunScript,omitzero" tfsdk:"pre_run_script"`
+	EnforceLockFile            bool                                     `json:"enforceLockFile" tfsdk:"enforce_lock_file"`
 }
 
 type MeshBuildingBlockDefinitionGitHubWorkflowsImplementation struct {
