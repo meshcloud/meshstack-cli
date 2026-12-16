@@ -1,6 +1,4 @@
 # https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
-#
-# No docker: the Dockerfile's golang base image moves in lock-step with go.mod and flake.nix.
 version: 2
 updates:
   # dependabot-vendor-hash.yml keeps vendorHash in flake.nix in step with go.sum on these pull
@@ -45,6 +43,26 @@ updates:
       default-days: 7
     groups:
       nix:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    # The golang base image moves in lock-step with go.mod and flake.nix.
+    ignore:
+      - dependency-name: "golang"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+    groups:
+      docker:
         patterns:
           - "*"
     commit-message:
