@@ -37,7 +37,7 @@
         # directory's tests. docs/demo holds the demo's fake meshStack, which is no part of the CLI.
         excludedPackages = [ "docs/demo" ];
 
-        vendorHash = "sha256-Oe/2PDTcVE8HFSSqNMTOa2vFIceG1dDUSrsOkL3rWzY=";
+        vendorHash = "sha256-kcHrLWkaSxeinW8B6HDkTko4F/GXJYa3coGB6G+VBmQ=";
 
         # .goreleaser.yml and the Dockerfile set the same ldflag, and all three have to
         # agree. The linker ignores an -X whose path does not resolve and warns about
