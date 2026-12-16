@@ -6,8 +6,8 @@ terraform {
   required_providers {
     meshstack = {
       source = "meshcloud/meshstack"
-      # The first release that waits through status.action.
-      version = ">= 0.27.1"
+      # The first release with enforce_lock_file, which also waits through status.action.
+      version = ">= 0.29.3"
     }
   }
 }
@@ -88,6 +88,7 @@ resource "meshstack_building_block_definition" "noop" {
         repository_path   = "cmd/internal/testacc/testdata/buildingblock"
         ref_name          = var.git_ref
         terraform_version = "1.12.5"
+        enforce_lock_file = false
       }
     }
   }
