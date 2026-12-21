@@ -25,11 +25,9 @@ type MeshApiKeySpec struct {
 }
 
 type MeshApiKeyStatus struct {
-	ClientId     string  `json:"clientId" tfsdk:"client_id"`
-	ClientSecret *string `json:"clientSecret,omitzero" tfsdk:"client_secret"`
-	// The Terraform provider's meshstack_api_key schema has no attribute for ExpiresAt, and its
-	// conversion fails on a tfsdk tag the schema does not have.
-	ExpiresAt time.Time `json:"expiresAt,omitzero" tfsdk:"-"`
+	ClientId     string    `json:"clientId" tfsdk:"client_id"`
+	ClientSecret *string   `json:"clientSecret,omitzero" tfsdk:"client_secret"`
+	ExpiresAt    time.Time `json:"expiresAt,omitzero" tfsdk:"expires_at"`
 }
 
 type MeshApiKeyClient = MeshObjectClient[MeshApiKey, NoFilter]
