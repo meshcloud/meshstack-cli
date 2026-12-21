@@ -51,7 +51,7 @@ type Client struct {
 func New(ctx context.Context, endpoint xurl.URL, client http.Client, auth http.Authorization) Client {
 	c := client.WithAuthorization(auth)
 	return Client{
-		ApiKey:                         newMeshObjectClient[MeshApiKey, NoFilter](ctx, c, endpoint, "v1-preview"),
+		ApiKey:                         newMeshObjectClient[MeshApiKey, NoFilter](ctx, c, endpoint, "v1"),
 		BuildingBlockV2:                newMeshObjectClient[MeshBuildingBlockV2, MeshBuildingBlockV2Filter](ctx, c, endpoint, buildingBlockV2ApiVersion),
 		BuildingBlockRun:               meshBuildingBlockRunClient{newMeshObjectClient[MeshBuildingBlockRun, MeshBuildingBlockRunFilter](ctx, c, endpoint, buildingBlockRunApiVersion)},
 		BuildingBlockDefinition:        newMeshObjectClient[MeshBuildingBlockDefinition, MeshBuildingBlockDefinitionFilter](ctx, c, endpoint, "v1"),
