@@ -35,7 +35,7 @@ jobs:
           path: |
             ~/go/pkg/mod
             ~/.cache/go-build
-          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum') }}
+          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum', 'flake.nix', 'flake.lock') }}
       - run: nix develop -c task tidy
       - run: nix develop -c go build -v ./...
       - name: git diff
@@ -59,7 +59,7 @@ jobs:
           path: |
             ~/go/pkg/mod
             ~/.cache/go-build
-          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum') }}
+          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum', 'flake.nix', 'flake.lock') }}
       - run: nix develop -c task lint
       - name: Suggest fix command on failure
         if: failure()
@@ -94,7 +94,7 @@ jobs:
           path: |
             ~/go/pkg/mod
             ~/.cache/go-build
-          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum') }}
+          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum', 'flake.nix', 'flake.lock') }}
       # Binary coverage data (GOCOVERDIR format) rather than a text profile, because only the
       # binary form merges with the acceptance run's coverage. `-coverpkg=./...` has to match what
       # meshfed-release runs the acceptance suite with, or the merged figure is a ratio over two
