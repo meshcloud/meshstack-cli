@@ -1,8 +1,9 @@
 # Runs on the build platform and cross-compiles for TARGETOS/TARGETARCH, so a
 # multi-platform build needs no emulation. buildx sets those two args itself.
 #
-# go 1.27 (pinned, in lock-step with go.mod and flake.nix).
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:cf40e1b34de12ac6ed54971f02603801f1ae6071e4cf469d34af8b5f7ac5be3b AS build
+# go 1.27 (pinned, in lock-step with go.mod and flake.nix). The govulncheck job of
+# vulnerabilities.yml runs in this image.
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine@sha256:cf40e1b34de12ac6ed54971f02603801f1ae6071e4cf469d34af8b5f7ac5be3b AS build
 
 WORKDIR /src
 
