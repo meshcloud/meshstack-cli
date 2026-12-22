@@ -120,6 +120,17 @@ upgrade. To pass options, run it as a script block:
 
 `-NoWinget` downloads the release even when winget is available, and `-Help` lists the options.
 
+### Verify a release
+
+The release workflow attests the build provenance of every archive, of the `_SHA256SUMS` file and
+of the container image. With the [GitHub CLI](https://cli.github.com/), check that a file was built
+by this repository's workflow, and from which commit:
+
+```shell
+gh attestation verify meshstack-cli_1.2.3_linux_amd64.tar.gz --repo meshcloud/meshstack-cli
+gh attestation verify oci://ghcr.io/meshcloud/meshstack-cli:v1.2.3 --repo meshcloud/meshstack-cli
+```
+
 ## Development
 
 This repository also holds the Go client for the meshStack API in [`client/`](client), which the
