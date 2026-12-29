@@ -29,7 +29,7 @@ type MeshPlatformTypeSpec struct {
 
 type MeshPlatformTypeFilter struct {
 	Category        *string `json:"category"`
-	LifecycleStatus *string `json:"lifecycleStatus"`
+	LifecycleStatus *string `json:"lifecycleState"`
 }
 
 type MeshPlatformTypeClient = MeshObjectClient[MeshPlatformType, MeshPlatformTypeFilter]
