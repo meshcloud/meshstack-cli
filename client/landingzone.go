@@ -30,9 +30,7 @@ type MeshLandingZoneSpec struct {
 }
 
 type MeshLandingZoneStatus struct {
-	// Deprecated: meshStack no longer sends it, so it is always false. Use Lifecycle.State.
-	Disabled   bool                     `json:"disabled" tfsdk:"disabled"`
-	Lifecycle  MeshLandingZoneLifecycle `json:"lifecycle" tfsdk:"-"`
+	Lifecycle  MeshLandingZoneLifecycle `json:"lifecycle" tfsdk:"lifecycle"`
 	Restricted bool                     `json:"restricted" tfsdk:"restricted"`
 }
 
